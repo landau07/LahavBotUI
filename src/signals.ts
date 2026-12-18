@@ -7,8 +7,9 @@ const LOCALE = "locale";
 
 // Dark mode:
 // Fetch isDarkMode from localStorage:
-const isDarkModeFromLocalStorage =
-  Boolean(localStorage.getItem(IS_DARK_MODE)) ?? false;
+const isDarkModeFromLocalStorage = Boolean(
+  localStorage.getItem(IS_DARK_MODE)
+);
 export const isDarkMode = signal<boolean>(isDarkModeFromLocalStorage);
 
 // On isDarkMode changes:
