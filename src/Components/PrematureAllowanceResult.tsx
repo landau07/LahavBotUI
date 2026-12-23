@@ -11,6 +11,7 @@ import {
 import { useCurrentStep } from "../DecisionTree/useCurrentStep";
 import { useDecisionTree } from "../DecisionTree/useDecisionTree";
 import { stringToDate } from "../utils/dateUtils";
+import { isPrematurityAllowanceEligible } from "../utils/eligibility";
 
 export function PrematureAllowanceResult() {
   const intl = useIntl();
@@ -34,12 +35,13 @@ export function PrematureAllowanceResult() {
     .value.split(" , ")
     .map((weightStr) => parseFloat(weightStr));
 
-  const result =
-    week < 33 ||
-    numOfDaysBabyInHospital > 30 ||
-    babiesWeight.some((w) => w <= 1.75)
-      ? "Eligible"
-      : "NotEligible";
+  const result = isPrematurityAllowanceEligible(
+    week,
+    numOfDaysBabyInHospital,
+    babiesWeight
+  )
+    ? "Eligible"
+    : "NotEligible";
 
   useEffect(() => {
     step.result = {

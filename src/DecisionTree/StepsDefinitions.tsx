@@ -1042,7 +1042,7 @@ donationOptions.children = [
   donationOptionLink,
   donationOptionLink,
   donationOptionLink,
-  { ...whatIsYourName, parent: bankTransferOptionDetails },
+  bankTransferOptionDetails,
   pefTransferOptionDetails,
 ];
 inviteToHospitalWhatsApp.children = [joinUsFinalStep];
