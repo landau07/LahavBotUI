@@ -1,4 +1,3 @@
-import { addYears, set } from "date-fns";
 import { useEffect } from "react";
 import { Check, X } from "react-feather";
 import { FormattedMessage, useIntl } from "react-intl";
@@ -9,6 +8,10 @@ import {
 } from "../DecisionTree/StepsDefinitions";
 import { useCurrentStep } from "../DecisionTree/useCurrentStep";
 import { useDecisionTree } from "../DecisionTree/useDecisionTree";
+import {
+  eligibilityReasonForRsv,
+  getNovemberFirst,
+} from "../utils/eligibility";
 import {
   calculateAgeAtDate,
   formatAge,
@@ -57,7 +60,7 @@ export function RsvCalculationResult() {
     },
     {
       week: `${week}`,
-      weight: babiesWeight.filter((w) => w < 1).join(", "),
+      weight: babiesWeight.filter((w) => w < 1000).join(", "),
       age: formatAge(ageInNovember.years, ageInNovember.months, intl),
     }
   );
@@ -79,78 +82,3 @@ export function RsvCalculationResult() {
     </>
   );
 }
-
-const eligibilityReasonForRsv = (
-  week: number,
-  ageInNovember: { years: number; months: number },
-  weights: number[],
-  isNextYearNovember: boolean
-) => {
-  const isBornBeforeWeek33 = week < 33;
-  const isAboveAge1AtNovember =
-    ageInNovember.years > 1 ||
-    (ageInNovember.years === 1 && ageInNovember.months >= 0);
-
-  if (weights.some((w) => w < 1) && !isAboveAge1AtNovember) {
-    return weights.length === 1
-      ? isNextYearNovember
-        ? "entitledForRsvDueToWeight"
-        : "entitledForRsvDueToWeightLastNov"
-      : isNextYearNovember
-      ? "entitledForRsvDueToWeightPlural"
-      : "entitledForRsvDueToWeightPluralLastNov";
-  }
-
-  if (isBornBeforeWeek33 && !isAboveAge1AtNovember) {
-    return weights.length === 1
-      ? isNextYearNovember
-        ? "entitledForRsvDueToWeek33"
-        : "entitledForRsvDueToWeek33LastNov"
-      : isNextYearNovember
-      ? "entitledForRsvDueToWeek33Plural"
-      : "entitledForRsvDueToWeek33PluralLastNov";
-  }
-
-  const isBornBeforeWeek35 = week < 35;
-  const isAbove6MonthsAtNovember =
-    ageInNovember.years > 0 || ageInNovember.months >= 6;
-
-  if (isBornBeforeWeek35 && !isAbove6MonthsAtNovember) {
-    return weights.length === 1
-      ? isNextYearNovember
-        ? "entitledForRsvDueToWeek35"
-        : "entitledForRsvDueToWeek35LastNov"
-      : isNextYearNovember
-      ? "entitledForRsvDueToWeek35Plural"
-      : "entitledForRsvDueToWeek35PluralLastNov";
-  }
-
-  return weights.length === 1
-    ? isNextYearNovember
-      ? "notEntitledForRsvMessage"
-      : "notEntitledForRsvMessageLastNov"
-    : isNextYearNovember
-    ? "notEntitledForRsvMessagePlural"
-    : "notEntitledForRsvMessagePluralLastNov";
-};
-
-const getNovemberFirst = () => {
-  const currentDate = new Date();
-
-  // Set the current date to the next November
-  const november = set(currentDate, { month: 10, date: 1 });
-
-  // If the current date is between November to Match -> use last November
-  // Else use next year November
-  const isBetweenMarchToNovember =
-    currentDate.getMonth() >= 10 || currentDate.getMonth() <= 2;
-
-  if (!isBetweenMarchToNovember) {
-    addYears(november, 1);
-  }
-
-  return {
-    isNextYearNovember: !isBetweenMarchToNovember,
-    novemberDate: november,
-  };
-};

@@ -7,6 +7,7 @@ import {
 } from "../DecisionTree/StepsDefinitions";
 import { useCurrentStep } from "../DecisionTree/useCurrentStep";
 import { useDecisionTree } from "../DecisionTree/useDecisionTree";
+import { isBreastMilkEligible } from "../utils/eligibility";
 
 export function BreastMilkEligibilityResult() {
   const intl = useIntl();
@@ -20,10 +21,9 @@ export function BreastMilkEligibilityResult() {
     .value.split(" , ")
     .map((weightStr) => parseFloat(weightStr));
 
-  const result =
-    week < 32 || babiesWeight.some((w) => w <= 1.5)
-      ? "Eligible"
-      : "NotEligible";
+  const result = isBreastMilkEligible(week, babiesWeight)
+    ? "Eligible"
+    : "NotEligible";
 
   useEffect(() => {
     step.result = {

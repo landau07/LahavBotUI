@@ -7,8 +7,8 @@ export default defineConfig({
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   test: {
-    global: true,
+    globals: true,
     environment: "jsdom",
-    setupFile: "./setupTests.ts",
+    setupFiles: "./setupTests.ts",
   },
 });
